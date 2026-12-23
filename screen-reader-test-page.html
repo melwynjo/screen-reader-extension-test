@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screen reader extension test fixture</title>
+<style>
+  :root { --fg:#16181d; --bg:#fff; --mut:#5b6170; --line:#d8dce5; --acc:#1659c7; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --fg:#e8eaf0; --bg:#15171c; --mut:#9aa1b2; --line:#30343e; --acc:#7aa6ff; } }
+  body { background:var(--bg); color:var(--fg); font:16px/1.6 -apple-system,system-ui,sans-serif; margin:0; }
+  .wrap { max-width:820px; margin:0 auto; padding:24px 16px 80px; }
+  section { border:1px solid var(--line); border-radius:10px; padding:16px; margin:20px 0; }
+  h2 { font-size:1.15rem; margin:0 0 4px; }
+  .id { font:600 12px/1 ui-monospace,monospace; color:var(--acc); letter-spacing:.04em; }
+  .exp { color:var(--mut); font-size:.9rem; border-left:3px solid var(--line); padding-left:10px; margin:10px 0 0; }
+  .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  button,input,select { font:inherit; }
+  button { padding:8px 14px; border:1px solid var(--line); background:transparent; color:var(--fg); border-radius:6px; cursor:pointer; }
+  .fakebtn { display:inline-block; padding:8px 14px; border:1px solid var(--line); border-radius:6px; cursor:pointer; }
+  table { border-collapse:collapse; } th,td { border:1px solid var(--line); padding:6px 10px; text-align:left; }
+  dialog { border:1px solid var(--line); border-radius:10px; background:var(--bg); color:var(--fg); padding:20px; }
+  .skip { position:absolute; left:-9999px; } .skip:focus { left:8px; top:8px; background:var(--bg); padding:8px; z-index:9; }
+  label { display:block; margin-bottom:4px; }
+  .err { color:#c0392b; } @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .err{ color:#ff8a7a; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header>
+  <nav aria-label="Primary">
+    <a href="#main">Home</a> · <a href="#main">Docs</a> · <a href="#main">Pricing</a>
+  </nav>
+</header>
+
+<main id="main" class="wrap">
+<h1>Screen reader extension test fixture</h1>
+<p>Twenty checks. Each section says what a working screen reader should announce. Compare what the extension actually says against the "Expected" line.</p>
+
+<section id="t01">
+  <span class="id">T01 heading structure</span>
+  <h2>Heading navigation</h2>
+  <h3>A third-level heading</h3>
+  <p class="exp">Expected: you can jump heading to heading, and each is announced with its level ("heading level 2").</p>
+</section>
+
+<section id="t02">
+  <span class="id">T02 landmarks</span>
+  <h2>Landmark navigation</h2>
+  <p>This page has banner, navigation, main, complementary and contentinfo landmarks.</p>
+  <p class="exp">Expected: you can list or jump between landmarks, and the nav is announced as "Primary navigation".</p>
+</section>
+
+<section id="t03">
+  <span class="id">T03 meaningful alt</span>
+  <h2>Image with meaningful alt text</h2>
+  <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='60'><rect width='120' height='60' fill='%231659c7'/></svg>" alt="Blue rectangle placeholder logo" width="120" height="60">
+  <p class="exp">Expected: "Blue rectangle placeholder logo, image".</p>
+</section>
+
+<section id="t04">
+  <span class="id">T04 decorative alt=""</span>
+  <h2>Decorative image</h2>
+  <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='60'><rect width='120' height='60' fill='%239aa1b2'/></svg>" alt="" width="120" height="60">
+  <p class="exp">Expected: complete silence. Announcing anything here is a failure.</p>
+</section>
+
+<section id="t05">
+  <span class="id">T05 missing alt</span>
+  <h2>Image with no alt attribute</h2>
+  <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='60'><rect width='120' height='60' fill='%23c0392b'/></svg>" width="120" height="60">
+  <p class="exp">Expected: it flags the gap, e.g. "unlabelled image" or the filename. Silence here hides a real defect.</p>
+</section>
+
+<section id="t06">
+  <span class="id">T06 icon button, labelled</span>
+  <h2>Icon-only button with an accessible name</h2>
+  <button aria-label="Close dialog">&#10005;</button>
+  <p class="exp">Expected: "Close dialog, button".</p>
+</section>
+
+<section id="t07">
+  <span class="id">T07 icon button, unlabelled</span>
+  <h2>Icon-only button with no accessible name</h2>
+  <button>&#9733;</button>
+  <p class="exp">Expected: "button" with no name, or an explicit "unlabelled". This is the defect a tester is hunting.</p>
+</section>
+
+<section id="t08">
+  <span class="id">T08 div as button</span>
+  <h2>A div pretending to be a button</h2>
+  <div class="fakebtn" onclick="alert('clicked')">Submit order</div>
+  <p class="exp">Expected: announced as plain text, NOT as a button, and not keyboard reachable. If the tool says "button", it is lying to you.</p>
+</section>
+
+<section id="t09">
+  <span class="id">T09 link text</span>
+  <h2>Link text quality</h2>
+  <p><a href="#main">Click here</a> and <a href="#main">read the 2026 accessibility report</a>.</p>
+  <p class="exp">Expected: both announced as links, so you can hear that "Click here" is meaningless out of context.</p>
+</section>
+
+<section id="t10">
+  <span class="id">T10 labelled input</span>
+  <h2>Properly labelled field</h2>
+  <label for="email">Work email</label>
+  <input id="email" type="email" required aria-describedby="email-hint">
+  <p id="email-hint">We only use this to send your report.</p>
+  <p class="exp">Expected: "Work email, required, edit text. We only use this to send your report."</p>
+</section>
+
+<section id="t11">
+  <span class="id">T11 placeholder only</span>
+  <h2>Field with a placeholder and no label</h2>
+  <input type="text" placeholder="Company name">
+  <p class="exp">Expected: "edit text" with no name, or an explicit warning. Reading the placeholder as if it were a label hides the defect.</p>
+</section>
+
+<section id="t12">
+  <span class="id">T12 invalid field</span>
+  <h2>Field in an error state</h2>
+  <label for="zip">Postcode</label>
+  <input id="zip" type="text" value="abc" aria-invalid="true" aria-describedby="zip-err">
+  <p id="zip-err" class="err">Postcode must be numeric.</p>
+  <p class="exp">Expected: "Postcode, invalid entry, edit text. Postcode must be numeric."</p>
+</section>
+
+<section id="t13">
+  <span class="id">T13 checkbox state</span>
+  <h2>Checkbox state</h2>
+  <label><input type="checkbox" id="cb" checked> Send me the monthly summary</label>
+  <p class="exp">Expected: "checked, checkbox" and the state changes when you toggle it.</p>
+</section>
+
+<section id="t14">
+  <span class="id">T14 aria-expanded</span>
+  <h2>Disclosure state</h2>
+  <button id="disc" aria-expanded="false" aria-controls="disc-panel">Billing details</button>
+  <div id="disc-panel" hidden><p>Invoices are issued on the first of the month.</p></div>
+  <p class="exp">Expected: "Billing details, button, collapsed" then "expanded" after activation.</p>
+</section>
+
+<section id="t15">
+  <span class="id">T15 live region</span>
+  <h2>Live region</h2>
+  <button id="live-btn">Add to basket</button>
+  <p id="live" aria-live="polite" role="status"></p>
+  <p class="exp">Expected: "1 item in basket" is announced automatically, without you moving focus there.</p>
+</section>
+
+<section id="t16">
+  <span class="id">T16 data table</span>
+  <h2>Data table</h2>
+  <table>
+    <caption>Monthly figures</caption>
+    <tr><th scope="col">Month</th><th scope="col">Signups</th></tr>
+    <tr><td>October</td><td>412</td></tr>
+    <tr><td>November</td><td>508</td></tr>
+  </table>
+  <p class="exp">Expected: the caption, and cells announced with their column header, e.g. "Signups, 508".</p>
+</section>
+
+<section id="t17">
+  <span class="id">T17 visually hidden text</span>
+  <h2>Visually hidden text</h2>
+  <p>Read more<span class="sr-only"> about our refund policy</span></p>
+  <p class="exp">Expected: "Read more about our refund policy". Reading only "Read more" means it is scraping visible pixels, not the accessibility tree.</p>
+</section>
+
+<section id="t18">
+  <span class="id">T18 aria-hidden</span>
+  <h2>Content hidden from assistive tech</h2>
+  <p>Price: 49<span aria-hidden="true"> (decorative asterisk)</span></p>
+  <p class="exp">Expected: "Price: 49" only. Reading the bracketed text is a failure.</p>
+</section>
+
+<section id="t19">
+  <span class="id">T19 modal</span>
+  <h2>Modal dialog and focus trap</h2>
+  <button id="open-modal">Open dialog</button>
+  <dialog id="modal" aria-labelledby="modal-title">
+    <h3 id="modal-title">Confirm your plan</h3>
+    <p>You are switching to the annual plan.</p>
+    <button id="close-modal">Cancel</button>
+  </dialog>
+  <p class="exp">Expected: "Confirm your plan, dialog", focus moves inside, and content behind the dialog is not reachable.</p>
+</section>
+
+<section id="t20">
+  <span class="id">T20 off switch</span>
+  <h2>Stopping the extension</h2>
+  <p>This section is long on purpose so you can start a long utterance and then interrupt it. One review of the most-installed extension reports that audio keeps playing after you leave the page and after you disable the extension. Start reading this paragraph, then navigate away, then disable the extension, and note at each step whether the speech actually stops or carries on talking over whatever you do next.</p>
+  <p class="exp">Expected: speech stops on navigation, and stops on disable.</p>
+</section>
+</main>
+
+<aside aria-label="Notes"><div class="wrap"><p>Complementary landmark.</p></div></aside>
+<footer><div class="wrap"><p>Contentinfo landmark.</p></div></footer>
+
+<script>
+  document.getElementById('disc').addEventListener('click', function () {
+    var open = this.getAttribute('aria-expanded') === 'true';
+    this.setAttribute('aria-expanded', String(!open));
+    document.getElementById('disc-panel').hidden = open;
+  });
+  var n = 0;
+  document.getElementById('live-btn').addEventListener('click', function () {
+    n++; document.getElementById('live').textContent = n + ' item' + (n > 1 ? 's' : '') + ' in basket';
+  });
+  var m = document.getElementById('modal');
+  document.getElementById('open-modal').addEventListener('click', function () { m.showModal(); });
+  document.getElementById('close-modal').addEventListener('click', function () { m.close(); });
+</script>
+</body>
+</html>

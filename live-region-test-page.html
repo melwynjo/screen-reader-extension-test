@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live region test page</title>
+<style>
+  :root { --fg:#16181d; --bg:#fff; --mut:#5b6170; --line:#d8dce5; --acc:#1659c7; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --fg:#e8eaf0; --bg:#15171c; --mut:#9aa1b2; --line:#30343e; --acc:#7aa6ff; } }
+  body { background:var(--bg); color:var(--fg); font:16px/1.6 -apple-system,system-ui,sans-serif; margin:0; }
+  .wrap { max-width:820px; margin:0 auto; padding:24px 16px 80px; }
+  section { border:1px solid var(--line); border-radius:10px; padding:16px; margin:20px 0; }
+  h2 { font-size:1.15rem; margin:0 0 4px; }
+  .id { font:600 12px/1 ui-monospace,monospace; color:var(--acc); letter-spacing:.04em; }
+  .exp { color:var(--mut); font-size:.9rem; border-left:3px solid var(--line); padding-left:10px; margin:10px 0 0; }
+  .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  button,input,select { font:inherit; }
+  button { padding:8px 14px; border:1px solid var(--line); background:transparent; color:var(--fg); border-radius:6px; cursor:pointer; }
+  .fakebtn { display:inline-block; padding:8px 14px; border:1px solid var(--line); border-radius:6px; cursor:pointer; }
+  table { border-collapse:collapse; } th,td { border:1px solid var(--line); padding:6px 10px; text-align:left; }
+  dialog { border:1px solid var(--line); border-radius:10px; background:var(--bg); color:var(--fg); padding:20px; }
+  .skip { position:absolute; left:-9999px; } .skip:focus { left:8px; top:8px; background:var(--bg); padding:8px; z-index:9; }
+  label { display:block; margin-bottom:4px; }
+  .err { color:#c0392b; } @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .err{ color:#ff8a7a; } }
+</style>
+</head>
+<body>
+<main id="main" class="wrap">
+<h1>Live region test page</h1>
+<p>Nine ways a page can announce something without moving focus. Turn your screen reader or extension on, press each button, and listen. The &ldquo;Expected&rdquo; line says what should happen.</p>
+<p class="exp">Nothing here moves keyboard focus. Every announcement should arrive on its own.</p>
+
+<section id="l1"><span class="id">L1 aria-live polite</span><h2>aria-live="polite"</h2>
+<button data-fire="l1">Add to basket</button>
+<p id="l1t" aria-live="polite"></p>
+<p class="exp">Expected: &ldquo;One item in basket&rdquo;, after any speech in progress finishes.</p></section>
+
+<section id="l2"><span class="id">L2 aria-live assertive</span><h2>aria-live="assertive"</h2>
+<button data-fire="l2">Trigger warning</button>
+<p id="l2t" aria-live="assertive"></p>
+<p class="exp">Expected: &ldquo;Session about to expire&rdquo;, interrupting whatever is being said.</p></section>
+
+<section id="l3"><span class="id">L3 role status</span><h2>role="status"</h2>
+<button data-fire="l3">Save draft</button>
+<p id="l3t" role="status"></p>
+<p class="exp">Expected: &ldquo;Draft saved&rdquo;. role="status" is polite by definition.</p></section>
+
+<section id="l4"><span class="id">L4 role log</span><h2>role="log"</h2>
+<button data-fire="l4">Receive message</button>
+<p id="l4t" role="log"></p>
+<p class="exp">Expected: &ldquo;Ana joined the chat&rdquo;.</p></section>
+
+<section id="l5"><span class="id">L5 role alert</span><h2>role="alert" added to the page</h2>
+<button data-fire="l5">Fail the payment</button>
+<div id="l5t"></div>
+<p class="exp">Expected: &ldquo;Payment failed&rdquo;, straight away. The alert element does not exist until you press the button.</p></section>
+
+<section id="l6"><span class="id">L6 aria-live off</span><h2>aria-live="off"</h2>
+<button data-fire="l6">Change hidden text</button>
+<p id="l6t" aria-live="off"></p>
+<p class="exp">Expected: nothing at all. Anything announced here is a failure.</p></section>
+
+<section id="l7"><span class="id">L7 aria-atomic</span><h2>aria-atomic="true"</h2>
+<button data-fire="l7">Add three items</button>
+<p id="l7t" aria-live="polite" aria-atomic="true">Basket: <span id="l7n">0</span> items</p>
+<p class="exp">Expected: the whole region, &ldquo;Basket: 3 items&rdquo;, not just the number that changed.</p></section>
+
+<section id="l8"><span class="id">L8 aria-relevant</span><h2>aria-relevant="removals"</h2>
+<button data-fire="l8">Remove the item</button>
+<div id="l8t" aria-live="polite" aria-relevant="removals"><span id="l8a">Gone soon</span></div>
+<p class="exp">Expected: the removal is announced. Most tools only watch for things being added.</p></section>
+
+<section id="l9"><span class="id">L9 aria-busy</span><h2>aria-busy true to false</h2>
+<button data-fire="l9">Finish loading</button>
+<div id="l9t" aria-live="polite" aria-busy="true"></div>
+<p class="exp">Expected: silence while aria-busy is true, then &ldquo;Report ready&rdquo; once it flips to false.</p></section>
+
+<section id="h1"><span class="id">H1 focus inside aria-hidden</span><h2>A focusable control inside aria-hidden content</h2>
+<div id="h1w" aria-hidden="true"><button id="h1b">Buried button</button></div>
+<p class="exp">Expected: the keyboard can reach this button, so a screen reader should say something is wrong rather than read it as an ordinary button. Tab to it to test.</p></section>
+</main>
+<script>
+  var n = 0;
+  var acts = {
+    l1: function () { n++; document.getElementById('l1t').textContent = n + (n > 1 ? ' items' : ' item') + ' in basket'; },
+    l2: function () { document.getElementById('l2t').textContent = 'Session about to expire'; },
+    l3: function () { document.getElementById('l3t').textContent = 'Draft saved'; },
+    l4: function () { document.getElementById('l4t').textContent = 'Ana joined the chat'; },
+    l5: function () { var d = document.createElement('div'); d.setAttribute('role', 'alert'); d.textContent = 'Payment failed'; document.getElementById('l5t').appendChild(d); },
+    l6: function () { document.getElementById('l6t').textContent = 'Should not be announced'; },
+    l7: function () { document.getElementById('l7n').textContent = '3'; },
+    l8: function () { var a = document.getElementById('l8a'); if (a) a.remove(); },
+    l9: function () { var r = document.getElementById('l9t'); r.textContent = 'Report ready'; r.setAttribute('aria-busy', 'false'); }
+  };
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-fire]');
+    if (b && acts[b.getAttribute('data-fire')]) acts[b.getAttribute('data-fire')]();
+  });
+</script>
+</body>
+</html>

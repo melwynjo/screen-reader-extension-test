@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screen reader extension test pages</title>
+<style>
+ :root{--fg:#16181d;--bg:#fff;--mut:#5b6170;--line:#d8dce5;--acc:#1659c7}
+ @media (prefers-color-scheme:dark){:root{--fg:#e8eaf0;--bg:#15171c;--mut:#9aa1b2;--line:#30343e;--acc:#7aa6ff}}
+ body{background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,system-ui,sans-serif;margin:0}
+ .wrap{max-width:720px;margin:0 auto;padding:40px 16px 80px}
+ a{color:var(--acc)} h1{margin:0 0 8px}
+ .card{border:1px solid var(--line);border-radius:10px;padding:18px;margin:18px 0}
+ .card h2{margin:0 0 6px;font-size:1.1rem}
+ .mut{color:var(--mut)}
+</style>
+</head>
+<body><main class="wrap">
+<h1>Screen reader extension test pages</h1>
+<p class="mut">Two pages for comparing what screen reader browser extensions actually announce.</p>
+
+<div class="card">
+  <h2><a href="screen-reader-test-page.html">Twenty checks</a></h2>
+  <p>Heading levels, landmarks, alt text, icon-only buttons, form labels, error states, checkbox
+  and disclosure state, tables, visually hidden text, and a <code>div</code> dressed up as a button.</p>
+</div>
+
+<div class="card">
+  <h2><a href="live-region-test-page.html">Live regions</a></h2>
+  <p>Nine ways a page can announce something without moving focus, including
+  <code>aria-live="off"</code>, which must stay silent, and a focusable control buried inside
+  <code>aria-hidden</code> content.</p>
+</div>
+
+<p class="mut">Parts of both pages are wrong on purpose. They are fixtures for testing tools, not
+examples to copy. See the <a href="https://github.com/melwynjo/screen-reader-extension-test">repository</a> for details.</p>
+</main></body></html>
